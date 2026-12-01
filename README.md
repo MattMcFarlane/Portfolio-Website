@@ -15,7 +15,7 @@ Open the local URL printed by Vite. Run `npm run typecheck` to check TypeScript,
 
 ## Personalize
 
-Edit `src/data.ts` to add the LinkedIn and GitHub profile URLs and each project’s live demo URL. Add the public fraud project repository URL there too. Values are `null` until supplied, so placeholder links do not navigate anywhere. The travel repository is private and has no GitHub link. Update project purpose, implementation, and challenges in the same file; the latter entries explicitly identify missing details. Replace or add screenshots in `screenshots/` and update imports and descriptions in `src/data.ts`. Add additional screenshots to the project page when available. Update the contact availability note in `src/main.tsx` when profile URLs are supplied.
+Edit `src/data.ts` to update the LinkedIn and GitHub profile URLs, project demo URLs, and project repository URLs. Set a URL to `null` when it is unavailable. Update project purpose, implementation, and challenges in the same file; the latter entries explicitly identify missing details. Replace or add screenshots in `screenshots/` and update imports and descriptions in `src/data.ts`. Add additional screenshots to the project page when available.
 
 ## Deploy to Cloudflare Pages
 
