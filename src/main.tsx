@@ -1,16 +1,38 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Code2, BriefcaseBusiness, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Code2, BriefcaseBusiness, Menu, X } from 'lucide-react'
 import { experience, links, projects, type Experience, type Project } from './data'
 import siriusAvatar from './sirius-avatar.webp'
 import './style.css'
 
 type Theme = 'system' | 'light' | 'dark'
+const themeLabels: Record<Theme, string> = { system: 'System (device)', light: 'Light', dark: 'Dark' }
 function ThemeSelector() {
+ const [open, setOpen] = useState(false)
+ const trigger = useRef<HTMLButtonElement>(null)
  const [theme, setTheme] = useState<Theme>(() => { try { const saved = localStorage.getItem('theme'); return saved === 'light' || saved === 'dark' ? saved : 'system' } catch { return 'system' } })
  useEffect(() => { const media = matchMedia('(prefers-color-scheme: dark)'); const apply = () => { document.documentElement.dataset.theme = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme }; apply(); media.addEventListener('change', apply); try { if (theme === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', theme) } catch { /* Storage may be unavailable. */ } return () => media.removeEventListener('change', apply) }, [theme])
- return <label className="theme-control"><span>Theme</span><select value={theme} onChange={e => setTheme(e.target.value as Theme)}><option value="system">System (device)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ const close = () => {
+  setOpen(false)
+  trigger.current?.focus({ preventScroll: true })
+ }
+ return (
+  <div className="theme-control"
+   onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+   onKeyDown={event => { if (open && event.key === 'Escape') { event.preventDefault(); close() } }}>
+   <button ref={trigger} type="button" className="theme-trigger" aria-label={'Theme: ' + themeLabels[theme]} aria-expanded={open} aria-controls="theme-options" onClick={() => setOpen(!open)}>
+    <span className="theme-label">Theme</span><span className="theme-value">{themeLabels[theme]} <ChevronDown size={14} aria-hidden="true"/></span>
+   </button>
+   <div id="theme-options" className="theme-options" role="group" aria-label="Theme options" hidden={!open}>
+    {(Object.keys(themeLabels) as Theme[]).map(option => (
+     <button key={option} type="button" aria-pressed={theme === option} onClick={() => { setTheme(option); close() }}>
+      {themeLabels[option]}
+     </button>
+    ))}
+   </div>
+  </div>
+ )
 }
 const nav = [['Home','home'],['Projects','projects'],['About','about'],['Experience','experience'],['Contact','contact']]
 function Navigation() { const [open,setOpen] = useState(false); const location = useLocation(); return <header className="site-header"><div className="nav-wrap"><Link className="brand" to="/" onClick={() => setOpen(false)} aria-label="Matthew McFarlane home"><img className="brand-avatar" src={siriusAvatar} alt="" width={36} height={36}/><span className="brand-name">MATTHEW MCFARLANE</span></Link><nav className={open ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{nav.map(([label,id]) => <a key={id} href={location.pathname === '/' ? `#${id}` : `/#${id}`} onClick={() => setOpen(false)}>{label}</a>)}</nav><div className="nav-actions"><ThemeSelector/><button className="menu-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>{open ? <X size={20}/> : <Menu size={20}/>}</button></div></div></header> }
